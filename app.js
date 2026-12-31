@@ -429,6 +429,11 @@ function stockRow(s,extra=''){
     <button class="star ${watched?'on':''}" data-star="${esc(s.symbol)}" aria-label="${watched?'Remove from':'Add to'} watchlist">${watched?'★':'☆'}</button>
   </div>`;
 }
+function gaugeHtml(score){
+  const pos=Math.max(0,Math.min(100,(score+100)/2));
+  return `<div class="gauge"><span class="seg"></span><span class="seg"></span><span class="seg"></span><i style="left:${pos}%"></i></div>
+    <div class="gauge-labels"><span>-100 downtrend</span><span>0</span><span>+100 uptrend</span></div>`;
+}
 function render(){
   const idx=nepseIndex();
   $('#asOfLine').textContent=state.asOf
@@ -836,6 +841,7 @@ async function openDetail(symbol){
     </div>`:''}
     <div id="historyBox"><p class="foot-note">Loading price history &amp; full outlook score…</p></div>
     ${q?`<h2 class="section">Quick pattern score: <span class="${q.score>=12?'up':q.score<=-12?'down':'flat'}">${q.score>0?'+':''}${q.score}</span></h2>
+      ${gaugeHtml(q.score)}
       <ul class="reasons">${q.reasons.map(r=>`<li>${esc(r)}</li>`).join('')}</ul>`:''}
     <div class="warn" style="margin-top:14px">⚠️ Scores describe past price patterns only — not a prediction and not buy/sell advice.</div>
     <div class="btn-row" style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
@@ -907,6 +913,7 @@ async function loadHistory(symbol,seq){
       <div class="chart-tip" id="chartTip"><span>Tap or drag chart to inspect</span><span>— close · — 20-day avg</span></div>
       ${out?`<h2 class="section">Full outlook score: <span class="${out.score>=12?'up':out.score<=-12?'down':'flat'}">${out.score>0?'+':''}${out.score}</span>
         <span class="pct flat">${esc(out.stance)}</span></h2>
+        ${gaugeHtml(out.score)}
         <ul class="reasons">${out.reasons.map(r=>`<li>${esc(r)}</li>`).join('')}</ul>`:''}`;
     const canvas=$('#histChart');
     const tip=$('#chartTip');
