@@ -61,6 +61,70 @@ eq('falling outlook negative', app.outlookScore(falling, falling.map(() => 1000)
 eq('short history null', app.outlookScore([1, 2, 3], []), null);
 eq('num commas', app.num('4,142,329,909.42'), 4142329909.42);
 eq('num junk', app.num('—'), null);
+eq('num rejects trailing text', app.num('123abc'), null);
+eq('num rejects date string', app.num('2026-12-31'), null);
+eq('num rejects boolean', app.num(true), null);
+eq('num accepts negative pct', app.num('-2.5%'), -2.5);
+eq('num accepts number', app.num(42.5), 42.5);
+
+// Entity decoding must not double-unescape &amp;lt; and should decode numeric entities.
+eq('decodeEntities single pass', app.decodeEntities('&amp;lt;script&amp;gt;'), '&lt;script&gt;');
+eq('decodeEntities numeric hex & dec', app.decodeEntities('A&#x27;B&#39;C&amp;D&#38;E'), "A'B'C&D&E");
+eq('stripTags preserves escaped text safely', app.stripTags('<b>NMB &amp; Co</b>'), 'NMB & Co');
+
+// Repeated header rows and malformed company list payloads must not crash or pollute data.
+const dupHeaderHtml = `<table>
+<tr><th>Symbol</th><th>LTP</th><th>Vol</th><th>Diff %</th></tr>
+<tr><td>Symbol</td><td>LTP</td><td>Vol</td><td>Diff %</td></tr>
+<tr><td>NABIL</td><td>500</td><td>1,000</td><td>1.2</td></tr>
+</table>`;
+eq('skips repeated header row', app.parseTodaySharePrice(dupHeaderHtml).stocks.length, 1);
+eq('asOf case insensitive', app.parseTodaySharePrice('as of : <b>2026-12-30</b>' + dupHeaderHtml).asOf, '2026-12-30');
+eq('company list null data', app.parseCompanyList(JSON.stringify({ data: null }), 'Banks'), []);
+
+// Flat series RSI(14) must be neutral (50), not overbought (100).
+const flat = Array.from({ length: 30 }, () => 100);
+eq('flat RSI is 50', app.rsi14(flat), 50);
+eq('sma invalid n null', app.sma([1, 2, 3], 0), null);
+
+// quickScore handles newly listed scrips and clamps out-of-range 52-week positions.
+const ipo = app.quickScore({ ltp: 300, pct: 5 });
+eq('ipo quickScore has reason', ipo.reasons.length > 0, true);
+eq('quickScore invalid ltp null', app.quickScore({ ltp: 0 }), null);
+const breakout = app.quickScore({ ltp: 1500, hi52: 1000, lo52: 500, pct: 0 });
+eq('quickScore clamps above 52w high', breakout.score, 15);
+eq('quickScore notes above 52w high', breakout.reasons[0], 'Above its recorded 52-week high');
+
+// outlookScore must never produce NaN when historical closes contain zero.
+const withZero = Array.from({ length: 50 }, (_, i) => (i === 5 ? 0 : 100 + i));
+const zeroOut = app.outlookScore(withZero, withZero.map(() => 0));
+eq('outlookScore zero base finite', Number.isFinite(zeroOut.score), true);
+
+// NEPSE broker commission slabs & buy/sell CGT calculator.
+eq('commission min Rs 10', app.brokerCommission(1000), 10);
+eq('commission slab <=50k (0.36%)', Number(app.brokerCommission(50000).toFixed(2)), 180);
+eq('commission slab <=500k (0.33%)', Number(app.brokerCommission(100000).toFixed(2)), 330);
+eq('commission slab <=2M (0.30%)', Number(app.brokerCommission(1000000).toFixed(2)), 3000);
+eq('commission slab <=10M (0.27%)', Number(app.brokerCommission(5000000).toFixed(2)), 13500);
+eq('commission slab >10M (0.24%)', Number(app.brokerCommission(20000000).toFixed(2)), 48000);
+
+const buy = app.calcBuy(100, 500);
+eq('calcBuy amount', buy.amount, 50000);
+eq('calcBuy totalFees', Number(buy.totalFees.toFixed(2)), 212.5);
+eq('calcBuy totalPayable', Number(buy.totalPayable.toFixed(2)), 50212.5);
+eq('calcBuy invalid null', app.calcBuy(0, 500), null);
+
+const sellProfit = app.calcSell(100, 600, 500, 7.5);
+eq('calcSell applies CGT on gain', sellProfit.cgt > 0, true);
+eq('calcSell netPnl positive', sellProfit.netPnl > 0, true);
+const sellLoss = app.calcSell(100, 400, 500, 7.5);
+eq('calcSell zero CGT on loss', sellLoss.cgt, 0);
+eq('calcSell breakeven breaks even', Math.abs(app.calcSell(100, sellProfit.breakeven, 500, 7.5).netPnl) < 0.05, true);
+
+// Market status in NPT (UTC+5:45): Thu 2026-12-31 12:00 NPT = 06:15 UTC (open).
+eq('marketStatus open Thu 12:00 NPT', app.marketStatus(new Date('2026-12-31T06:15:00Z')).state, 'open');
+eq('marketStatus pre-open Thu 10:35 NPT', app.marketStatus(new Date('2026-12-31T04:50:00Z')).state, 'pre');
+eq('marketStatus closed Sat 12:00 NPT', app.marketStatus(new Date('2026-12-26T06:15:00Z')).state, 'closed');
 
 console.log(`\n${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);
