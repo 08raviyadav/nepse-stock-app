@@ -1,0 +1,10 @@
+NEPSE Stock
+Copyright (c) 2026 Ravi Yadav (github.com/08raviyadav)
+
+This project is licensed under the MIT License (see LICENSE), which requires
+keeping the copyright notice above in any copy or fork.
+
+Market data is fetched on-device from ShareSansar (sharesansar.com), an
+unofficial aggregator of Nepal Stock Exchange data. This app is not
+affiliated with NEPSE or ShareSansar, cannot place buy/sell orders, and its
+pattern scores are not investment advice.

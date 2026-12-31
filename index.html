@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>NEPSE Stock</title>
+<meta name="theme-color" content="#EA580C">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">
+    <img src="icons/icon-192.png" alt="" class="brand-icon">
+    <div>
+      <h1>NEPSE Stock</h1>
+      <p id="asOfLine">Loading market…</p>
+    </div>
+  </div>
+  <div class="top-actions">
+    <button id="themeBtn" class="icon-btn" aria-label="Toggle dark mode" title="Dark mode">◐</button>
+    <button id="refreshBtn" class="refresh-btn">↻ Refresh</button>
+  </div>
+</header>
+
+<div id="statusBar" class="status-bar" hidden></div>
+
+<main id="view" class="view"></main>
+
+<nav class="tabbar" id="tabbar">
+  <button data-tab="market" class="active"><span>📈</span>Market</button>
+  <button data-tab="stocks"><span>▦</span>Stocks</button>
+  <button data-tab="picks"><span>★</span>AI Picks</button>
+  <button data-tab="watch"><span>☆</span>Watchlist</button>
+  <button data-tab="portfolio"><span>◈</span>Portfolio</button>
+</nav>
+
+<div id="sheetRoot"></div>
+<div id="toast" class="toast" hidden></div>
+
+<script src="app.js"></script>
+</body>
+</html>

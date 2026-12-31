@@ -1,0 +1,12 @@
+# Signing keys must never be committed
+*.keystore
+*.jks
+*.p12
+# Build output
+android/build/
+android/*.apk
+android/*.idsig
+# Generated icons (tools/make-icons.py regenerates them)
+icons/*.png
+android/app/src/main/res/mipmap-*/ic_launcher.png
+android/app/src/main/res/drawable-nodpi/ic_launcher_foreground.png
