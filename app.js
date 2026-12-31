@@ -407,14 +407,26 @@ function checkAlerts(){
 }
 function nepseIndex(){ return state.market&&Array.isArray(state.market.indices)?state.market.indices.find(i=>/NEPSE Index/i.test(i.name)):null; }
 function tradedStocks(){ return [...state.stocks.values()].filter(s=>s.traded); }
+const AVATAR_COLORS=['#EA580C','#15803D','#0369A1','#B45309','#BE185D','#0F766E','#7C2D12','#334155'];
+function avatarHtml(symbol){
+  let h=0; for(const c of symbol) h=(h*31+c.charCodeAt(0))>>>0;
+  return `<div class="avatar" style="background:${AVATAR_COLORS[h%AVATAR_COLORS.length]}">${esc(symbol.slice(0,2))}</div>`;
+}
+function rangeBarHtml(s){
+  if(s.ltp==null||!s.hi52||!s.lo52||s.hi52<=s.lo52) return '';
+  const pos=Math.max(0,Math.min(100,(s.ltp-s.lo52)/(s.hi52-s.lo52)*100));
+  return `<div class="rangebar" title="52-week range"><i style="left:${pos.toFixed(1)}%"></i></div>
+    <div class="rangebar-label">52w ${fmt(s.lo52,0)} – ${fmt(s.hi52,0)}</div>`;
+}
 function stockRow(s,extra=''){
   const watched=state.watch.has(s.symbol);
   return `<div class="row" data-open="${esc(s.symbol)}" role="button" tabindex="0">
-    <button class="star ${watched?'on':''}" data-star="${esc(s.symbol)}" aria-label="${watched?'Remove from':'Add to'} watchlist">${watched?'★':'☆'}</button>
+    ${avatarHtml(s.symbol)}
     <div class="main"><div class="sym">${esc(s.symbol)}</div>
-    <div class="name">${esc(s.name||s.sector||'')}</div></div>
+    <div class="name">${esc(s.name||s.sector||'')}</div>${rangeBarHtml(s)}</div>
     ${extra}
     <div class="right"><div class="price">${s.ltp!=null?'Rs '+fmt(s.ltp):'—'}</div>${pctHtml(s.pct)}</div>
+    <button class="star ${watched?'on':''}" data-star="${esc(s.symbol)}" aria-label="${watched?'Remove from':'Add to'} watchlist">${watched?'★':'☆'}</button>
   </div>`;
 }
 function render(){

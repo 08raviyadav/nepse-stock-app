@@ -815,3 +815,9 @@ button,input,select,textarea{font-family:var(--font-sans)}
 @media(prefers-reduced-motion:reduce){
   *,*::before,*::after{animation-duration:0.01ms !important;transition-duration:0.01ms !important}
 }
+
+/* v1.2 merge: scrip avatars + 52-week range bars (from main v1.1.0 UI) */
+.avatar{flex:0 0 auto;width:42px;height:42px;border-radius:13px;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800;font-size:13px;letter-spacing:.02em}
+.rangebar{position:relative;height:4px;border-radius:2px;background:var(--border);margin-top:7px;max-width:150px}
+.rangebar>i{position:absolute;top:50%;width:9px;height:9px;border-radius:50%;background:var(--accent);transform:translate(-50%,-50%);border:2px solid var(--surface)}
+.rangebar-label{font-size:10px;color:var(--muted);margin-top:3px}
