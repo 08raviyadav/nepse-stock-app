@@ -16,7 +16,7 @@ for icons:
 
 ```sh
 python3 ../tools/make-icons.py
-./build-apk.sh
+bash build-apk.sh
 ```
 
 Produces `NepseStock-<version>.apk`, signed with the persistent keystore at
