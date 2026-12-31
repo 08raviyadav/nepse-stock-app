@@ -36,7 +36,7 @@ Download the signed APK from the GitHub Releases of this repo, or build it:
 
 ```sh
 python3 tools/make-icons.py   # once, needs Pillow
-./android/build-apk.sh        # needs Android SDK + JDK 17+, no Gradle
+bash android/build-apk.sh        # needs Android SDK + JDK 17+, no Gradle
 ```
 
 This produces `android/NepseStock-<version>.apk`, signed with a persistent
