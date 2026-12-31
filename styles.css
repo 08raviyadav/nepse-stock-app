@@ -88,3 +88,51 @@ html[data-theme="dark"] .toast{background:#F5F0E8;color:#171717}
 .foot-note{font-size:12px;color:var(--muted);line-height:1.55;margin-top:18px}
 .triggered{border-left:4px solid var(--accent)}
 @media(max-width:380px){.hero .index-value{font-size:33px}}
+
+/* ---- v1.1 UI polish ---- */
+.topbar{backdrop-filter:saturate(1.4);background:color-mix(in srgb,var(--bg) 88%,transparent)}
+.brand h1{letter-spacing:-.02em}
+.refresh-btn{box-shadow:0 4px 14px rgba(234,88,12,.35)}
+.refresh-btn:active{transform:scale(.97)}
+.hero{background:var(--accent);border:none;color:#fff;padding:20px;box-shadow:0 10px 28px rgba(234,88,12,.35)}
+.hero .label{color:rgba(255,255,255,.85)}
+.hero .chip.up{background:rgba(255,255,255,.92)}
+.hero .chip.down{background:rgba(255,255,255,.92)}
+.hero .chip.flat{background:rgba(255,255,255,.22)!important;color:#fff}
+.hero .stat{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.25);color:#fff}
+.hero .stat .k{color:rgba(255,255,255,.8)}
+.breadth{display:flex;height:10px;border-radius:999px;overflow:hidden;margin:14px 0 6px;background:rgba(255,255,255,.25)}
+.breadth .adv{background:#22C55E}.breadth .dec{background:#EF4444}.breadth .unc{background:rgba(255,255,255,.55)}
+.breadth-labels{display:flex;justify-content:space-between;font-size:12px;font-weight:700;color:rgba(255,255,255,.92)}
+h2.section{display:flex;align-items:center;gap:8px}
+h2.section::after{content:"";flex:1;height:1px;background:var(--border)}
+.card{border-radius:18px}
+.row{padding:12px 14px;gap:12px;transition:background .15s}
+.avatar{flex:0 0 auto;width:42px;height:42px;border-radius:13px;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800;font-size:13px;letter-spacing:.02em}
+.rangebar{position:relative;height:4px;border-radius:2px;background:var(--border);margin-top:7px;max-width:150px}
+.rangebar>i{position:absolute;top:50%;width:9px;height:9px;border-radius:50%;background:var(--accent);transform:translate(-50%,-50%);border:2px solid var(--surface)}
+.rangebar-label{font-size:10px;color:var(--muted);margin-top:3px}
+.sector-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+@media(min-width:640px){.sector-grid{grid-template-columns:repeat(3,1fr)}}
+.sector-tile{border-radius:16px;padding:13px 14px;border:1px solid var(--border);background:var(--surface)}
+.sector-tile .name{font-size:12px;font-weight:700;color:var(--muted);line-height:1.3;min-height:31px}
+.sector-tile .val{font-size:18px;font-weight:800;margin-top:2px}
+.sector-tile.pos{border-color:rgba(21,128,61,.35);background:color-mix(in srgb,var(--surface) 88%,#22C55E)}
+.sector-tile.neg{border-color:rgba(220,38,38,.35);background:color-mix(in srgb,var(--surface) 88%,#EF4444)}
+.tabbar{box-shadow:0 -4px 20px rgba(0,0,0,.06)}
+.tabbar button{margin:6px 4px;border-radius:14px}
+.tabbar button.active{background:var(--surface2)}
+.pill{box-shadow:var(--shadow)}
+.searchbar input[type="search"],.searchbar select{box-shadow:var(--shadow)}
+.sheet{box-shadow:0 -12px 40px rgba(0,0,0,.25)}
+.score-badge{flex:0 0 auto;width:52px;height:52px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:15px;border:3px solid var(--border)}
+.score-badge.pos{border-color:var(--up);color:var(--up)}
+.score-badge.neg{border-color:var(--down);color:var(--down)}
+.gauge{height:12px;border-radius:999px;position:relative;margin:10px 0 4px;display:flex;overflow:visible}
+.gauge .seg{flex:1}.gauge .seg:first-child{background:#DC2626;border-radius:999px 0 0 999px}
+.gauge .seg:nth-child(2){background:#F59E0B}.gauge .seg:nth-child(3){background:#15803D;border-radius:0 999px 999px 0}
+.gauge>i{position:absolute;top:50%;width:18px;height:18px;border-radius:50%;background:var(--surface);border:3px solid var(--text);transform:translate(-50%,-50%)}
+.gauge-labels{display:flex;justify-content:space-between;font-size:11px;color:var(--muted);font-weight:700}
+.skeleton{border-radius:16px;background:var(--surface2);min-height:92px;margin-bottom:12px;animation:pulse 1.2s ease-in-out infinite}
+@keyframes pulse{0%,100%{opacity:.55}50%{opacity:1}}
+@media(prefers-reduced-motion:reduce){.skeleton{animation:none}.refresh-btn:active{transform:none}}

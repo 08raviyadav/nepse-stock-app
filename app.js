@@ -233,15 +233,32 @@ function checkAlerts(){
 }
 function nepseIndex(){ return state.market?state.market.indices.find(i=>/NEPSE Index/i.test(i.name)):null; }
 function tradedStocks(){ return [...state.stocks.values()].filter(s=>s.traded); }
+const AVATAR_COLORS=['#EA580C','#15803D','#0369A1','#B45309','#BE185D','#0F766E','#7C2D12','#334155'];
+function avatarHtml(symbol){
+  let h=0; for(const c of symbol) h=(h*31+c.charCodeAt(0))>>>0;
+  return `<div class="avatar" style="background:${AVATAR_COLORS[h%AVATAR_COLORS.length]}">${esc(symbol.slice(0,2))}</div>`;
+}
+function rangeBarHtml(s){
+  if(s.ltp==null||!s.hi52||!s.lo52||s.hi52<=s.lo52) return '';
+  const pos=Math.max(0,Math.min(100,(s.ltp-s.lo52)/(s.hi52-s.lo52)*100));
+  return `<div class="rangebar" title="52-week range"><i style="left:${pos.toFixed(1)}%"></i></div>
+    <div class="rangebar-label">52w ${fmt(s.lo52,0)} – ${fmt(s.hi52,0)}</div>`;
+}
 function stockRow(s,extra=''){
   const watched=state.watch.has(s.symbol);
   return `<div class="row" data-open="${esc(s.symbol)}" role="button" tabindex="0">
-    <button class="star ${watched?'on':''}" data-star="${esc(s.symbol)}" aria-label="Watchlist">${watched?'★':'☆'}</button>
+    ${avatarHtml(s.symbol)}
     <div class="main"><div class="sym">${esc(s.symbol)}</div>
-    <div class="name">${esc(s.name||s.sector||'')}</div></div>
+    <div class="name">${esc(s.name||s.sector||'')}</div>${rangeBarHtml(s)}</div>
     ${extra}
     <div class="right"><div class="price">${s.ltp!=null?'Rs '+fmt(s.ltp):'—'}</div>${pctHtml(s.pct)}</div>
+    <button class="star ${watched?'on':''}" data-star="${esc(s.symbol)}" aria-label="Watchlist">${watched?'★':'☆'}</button>
   </div>`;
+}
+function gaugeHtml(score){
+  const pos=Math.max(0,Math.min(100,(score+100)/2));
+  return `<div class="gauge"><span class="seg"></span><span class="seg"></span><span class="seg"></span><i style="left:${pos}%"></i></div>
+    <div class="gauge-labels"><span>-100 downtrend</span><span>0</span><span>+100 uptrend</span></div>`;
 }
 function render(){
   const idx=nepseIndex();
@@ -251,7 +268,10 @@ function render(){
   document.querySelectorAll('#tabbar button').forEach(b=>b.classList.toggle('active',b.dataset.tab===state.tab));
   const v=$('#view');
   if(!state.market&&state.tab!=='portfolio'){
-    v.innerHTML=`<div class="empty"><span class="big">📈</span>No market data saved yet.<br>
+    v.innerHTML=state.refreshing
+      ? `<div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div>
+         <p class="foot-note" style="text-align:center">Fetching latest market from ShareSansar…</p>`
+      : `<div class="empty"><span class="big">📈</span>No market data saved yet.<br>
       <button class="btn" onclick="document.querySelector('#refreshBtn').click()">Fetch latest market</button></div>`;
     return;
   }
@@ -269,7 +289,8 @@ function renderMarket(v,idx){
     <div class="label">NEPSE Index · ${esc(state.asOf||'')}</div>
     <div class="index-value">${idx?fmt(idx.close):'—'}</div>
     ${idx?`<span class="chip ${idx.change>=0?'up':'down'}">${idx.change>=0?'▲':'▼'} ${fmt(Math.abs(idx.change))} (${fmt(Math.abs(idx.pct))}%)</span>`:''}
-    <span class="chip flat" style="background:var(--surface2)">${adv} up · ${dec} down</span>
+    <div class="breadth"><span class="adv" style="flex:${adv||0.001}"></span><span class="unc" style="flex:${Math.max(traded.length-adv-dec,0)||0.001}"></span><span class="dec" style="flex:${dec||0.001}"></span></div>
+    <div class="breadth-labels"><span>▲ ${adv} advancing</span><span>${Math.max(traded.length-adv-dec,0)} unchanged</span><span>${dec} declining ▼</span></div>
     <div class="grid">
       <div class="stat"><div class="k">Turnover</div><div class="v">${fmtRs(num(sum['Total Turnovers (Rs.)']))}</div></div>
       <div class="stat"><div class="k">Shares traded</div><div class="v">${fmtInt(num(sum['Total Traded Shares']))}</div></div>
@@ -281,10 +302,10 @@ function renderMarket(v,idx){
   <h2 class="section">Top losers</h2><div class="card">${losers.map(s=>stockRow(s)).join('')}</div>
   <h2 class="section">Top turnover</h2><div class="card">${turnover.map(s=>stockRow(s,
     `<div class="right"><div class="price">${fmtRs(s.turnover)}</div><div class="pct flat">turnover</div></div>`)).join('')}</div>
-  <h2 class="section">Sector indices</h2><div class="card">
-    ${state.market.subIndices.map(i=>`<div class="row" style="cursor:default"><div class="main">
-      <div class="sym" style="font-size:14px">${esc(i.name)}</div></div>
-      <div class="right"><div class="price">${fmt(i.close)}</div>${pctHtml(i.pct)}</div></div>`).join('')}
+  <h2 class="section">Sector indices</h2><div class="sector-grid">
+    ${[...state.market.subIndices].sort((a,b)=>(b.pct||0)-(a.pct||0)).map(i=>`
+      <div class="sector-tile ${(i.pct||0)>0?'pos':(i.pct||0)<0?'neg':''}">
+      <div class="name">${esc(i.name)}</div><div class="val">${fmt(i.close)}</div>${pctHtml(i.pct)}</div>`).join('')}
   </div>
   <p class="foot-note">Data from ShareSansar, an unofficial aggregator of NEPSE data — it can be delayed and is not
   investment advice. This app cannot place buy/sell orders; trading happens only through your licensed broker (TMS).
@@ -333,8 +354,7 @@ function renderPicks(v){
     <button class="pill ${state.picksMode==='down'?'active':''}" data-picks="down">Strongest downtrend</button>
   </div>
   <div class="card">${list.map(({s,q})=>stockRow(s,
-    `<div><div class="score ${q.score>=12?'up':q.score<=-12?'down':'flat'}">${q.score>0?'+':''}${q.score}</div>
-     <div class="bar" style="width:64px"><i style="width:${Math.abs(q.score)}%"></i></div></div>`)).join('')}</div>
+    `<div class="score-badge ${q.score>=12?'pos':q.score<=-12?'neg':''}">${q.score>0?'+':''}${q.score}</div>`)).join('')}</div>
   <p class="foot-note">Quick score uses today's price vs 120/180-day averages, 52-week range position and today's move,
   across ${scored.length} traded scrips.</p>`;
   v.querySelectorAll('[data-picks]').forEach(b=>b.onclick=()=>{state.picksMode=b.dataset.picks;render();});
@@ -414,6 +434,7 @@ async function openDetail(symbol){
     </div>
     <div id="historyBox"><p class="foot-note">Loading price history & full outlook score…</p></div>
     ${q?`<h2 class="section">Quick pattern score: <span class="${q.score>=12?'up':q.score<=-12?'down':'flat'}">${q.score>0?'+':''}${q.score}</span></h2>
+      ${gaugeHtml(q.score)}
       <ul class="reasons">${q.reasons.map(r=>`<li>${esc(r)}</li>`).join('')}</ul>`:''}
     <div class="warn" style="margin-top:14px">⚠️ Scores describe past price patterns only — not a prediction and not buy/sell advice.</div>
     <div class="form-actions">
@@ -447,6 +468,7 @@ async function loadHistory(symbol){
       <canvas class="chart" id="histChart" width="720" height="360"></canvas>
       ${out?`<h2 class="section">Full outlook score: <span class="${out.score>=12?'up':out.score<=-12?'down':'flat'}">${out.score>0?'+':''}${out.score}</span>
         <span class="pct flat">${esc(out.stance)}</span></h2>
+        ${gaugeHtml(out.score)}
         <ul class="reasons">${out.reasons.map(r=>`<li>${esc(r)}</li>`).join('')}</ul>`:''}`;
     drawChart($('#histChart'),closes);
   }catch(e){
