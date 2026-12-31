@@ -16,6 +16,8 @@ OUT="$ROOT/build"
 # package name + signing certificate match. Back this file up privately.
 KEYSTORE="${NEPSE_STOCK_KEYSTORE:-$HOME/workspace/.nepse-stock-signing/nepse-stock.keystore}"
 KS_PASS="${NEPSE_STOCK_KS_PASS:-android}"
+KEY_PASS="${NEPSE_STOCK_KEY_PASS:-$KS_PASS}"
+export KS_PASS KEY_PASS
 mkdir -p "$(dirname "$KEYSTORE")"
 if [ ! -f "$WEB/icons/icon-192.png" ]; then python3 "$WEB/tools/make-icons.py"; fi
 rm -rf "$OUT"; mkdir -p "$OUT/assets/icons" "$OUT/classes" "$OUT/gen" "$OUT/dex"
@@ -30,18 +32,18 @@ find "$ROOT/app/src/main/java" "$OUT/gen" -name '*.java' > "$OUT/sources.txt"
   -d "$OUT/classes" @"$OUT/sources.txt"
 "$BUILD_TOOLS/d8" --lib "$ANDROID_JAR" --min-api 26 --output "$OUT/dex" \
   $(find "$OUT/classes" -name '*.class')
-(cd "$OUT/dex" && zip -q "$OUT/unsigned.apk" classes.dex)
+(cd "$OUT/dex" && zip -q "$OUT/unsigned.apk" classes*.dex)
 "$BUILD_TOOLS/zipalign" -f 4 "$OUT/unsigned.apk" "$OUT/aligned.apk"
 if [ ! -f "$KEYSTORE" ]; then
-  "$JAVA_HOME/bin/keytool" -genkeypair -keystore "$KEYSTORE" -storepass "$KS_PASS" \
-    -keypass "$KS_PASS" -alias nepse-stock -keyalg RSA -keysize 2048 \
+  "$JAVA_HOME/bin/keytool" -genkeypair -keystore "$KEYSTORE" -storepass:env KS_PASS \
+    -keypass:env KEY_PASS -alias nepse-stock -keyalg RSA -keysize 2048 \
     -validity 10000 -dname "CN=Ravi Yadav,O=NEPSE Stock,C=NP" >/dev/null
   chmod 600 "$KEYSTORE"
   echo "Generated new signing keystore at $KEYSTORE — back it up privately, never commit it."
 fi
 VERSION="$(grep -o 'android:versionName="[^"]*"' "$ROOT/app/src/main/AndroidManifest.xml" | head -1 | cut -d'"' -f2)"
 APK="$ROOT/NepseStock-$VERSION.apk"
-"$BUILD_TOOLS/apksigner" sign --ks "$KEYSTORE" --ks-pass "pass:$KS_PASS" \
-  --key-pass "pass:$KS_PASS" --out "$APK" "$OUT/aligned.apk"
+"$BUILD_TOOLS/apksigner" sign --ks "$KEYSTORE" --ks-pass "env:KS_PASS" \
+  --key-pass "env:KEY_PASS" --out "$APK" "$OUT/aligned.apk"
 "$BUILD_TOOLS/apksigner" verify --verbose "$APK"
 echo "APK: $APK"
